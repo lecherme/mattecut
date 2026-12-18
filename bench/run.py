@@ -1,6 +1,6 @@
 """跑一个模型 × 一个评测集，写 results/<数据集>/<模型>.jsonl（逐张）和 .json（汇总）。
 
-用法：python -m bench.run isnet aim500 [--threads 8] [--limit 50] [--save-alpha]
+用法：python -m bench.run isnet aim500 [--threads 8] [--limit 50] [--save-alpha] [--tag t2]
 
 每次只跑一个组合，峰值内存才干净。精度可以多线程跑；速度另用 --threads 2 跑少量图测。
 """
@@ -27,11 +27,13 @@ def main():
     ap.add_argument('--threads', type=int, default=2)
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--save-alpha', action='store_true', help='保存预测 alpha，供后续肉眼对比')
+    ap.add_argument('--tag', default='', help='结果文件名后缀，避免覆盖其他配置的结果')
     a = ap.parse_args()
 
     out = ROOT / 'results' / a.dataset
     out.mkdir(parents=True, exist_ok=True)
-    alpha_dir = out / 'alpha' / a.model
+    stem = f'{a.model}.{a.tag}' if a.tag else a.model
+    alpha_dir = out / 'alpha' / stem
     if a.save_alpha:
         alpha_dir.mkdir(parents=True, exist_ok=True)
 
@@ -40,7 +42,7 @@ def main():
     load_s = time.perf_counter() - t0
 
     rows = []
-    with open(out / f'{a.model}.jsonl', 'w') as f:
+    with open(out / f'{stem}.jsonl', 'w') as f:
         for name, img, gt in datasets.load(a.dataset, a.limit):
             t1 = time.perf_counter()
             x = seg.preprocess(img)
@@ -59,14 +61,14 @@ def main():
 
     keys = ['mae', 'mse', 'sad', 'iou', 'edge_mae', 'infer_ms', 'total_ms']
     summary = {
-        'model': a.model, 'dataset': a.dataset, 'n': len(rows), 'threads': a.threads,
+        'model': a.model, 'tag': a.tag, 'dataset': a.dataset, 'n': len(rows), 'threads': a.threads,
         'license': seg.spec.license, 'commercial': seg.spec.commercial,
         'load_s': load_s,
         'peak_rss_mb': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
         **{k: float(np.mean([r[k] for r in rows])) for k in keys},
         'infer_ms_median': float(np.median([r['infer_ms'] for r in rows])),
     }
-    (out / f'{a.model}.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+    (out / f'{stem}.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2))
     print(json.dumps(summary, ensure_ascii=False))
 
 
