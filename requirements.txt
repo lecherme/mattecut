@@ -1,0 +1,6 @@
+numpy
+onnxruntime
+opencv-python-headless
+pillow
+# 仅评测用
+pyarrow
