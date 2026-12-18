@@ -19,13 +19,16 @@ DATASETS = {
 }
 
 
-def load(name: str, limit: int = 0):
-    """逐张产出 (图片名, RGB 图, gt alpha float32 0~1)。"""
+def load(name: str, limit: int = 0, every: int = 1):
+    """逐张产出 (图片名, RGB 图, gt alpha float32 0~1)。every=K 时每 K 张取 1 张（DIS 按类别排序，均匀抽样用）。"""
     file, gt_col = DATASETS[name]
     table = pq.ParquetFile(DATA_DIR / file)
-    n = 0
+    n = i = 0
     for batch in table.iter_batches(batch_size=8, columns=['image_name', 'image', gt_col]):
         for row in batch.to_pylist():
+            i += 1
+            if (i - 1) % every:
+                continue
             img = Image.open(io.BytesIO(row['image']['bytes'])).convert('RGB')
             # AIM-500 的 alpha 存在颜色通道里，转 L 即可
             gt = Image.open(io.BytesIO(row[gt_col]['bytes'])).convert('L')
