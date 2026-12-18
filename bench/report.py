@@ -10,8 +10,8 @@ for ds in sorted((ROOT / 'results').iterdir()):
         continue
     rows.sort(key=lambda r: r['mae'])
     print(f'\n### {ds.name}\n')
-    print('| 模型 | 张数 | MAE↓ | 边缘 MAE↓ | SAD↓ | IoU↑ | 推理 ms（线程） | 峰值内存 MB | 可商用 |')
-    print('|---|---|---|---|---|---|---|---|---|')
+    print('| 模型 | tag | 张数 | MAE↓ | 边缘 MAE↓ | SAD↓ | IoU↑ | 推理 ms（线程） | 峰值内存 MB | 可商用 |')
+    print('|---|---|---|---|---|---|---|---|---|---|')
     for r in rows:
-        print(f"| {r['model']} | {r['n']} | {r['mae']:.4f} | {r['edge_mae']:.4f} | {r['sad']:.1f} | {r['iou']:.3f} "
+        print(f"| {r['model']} | {r.get('tag') or '—'} | {r['n']} | {r['mae']:.4f} | {r['edge_mae']:.4f} | {r['sad']:.1f} | {r['iou']:.3f} "
               f"| {r['infer_ms_median']:.0f}（{r['threads']}） | {r['peak_rss_mb']:.0f} | {'是' if r['commercial'] else '否'} |")
