@@ -29,6 +29,9 @@ MODELS = {
     'u2netp': Spec('u2netp.onnx', 320, IMAGENET, 'minmax', 'Apache-2.0', True),
     'isnet': Spec('isnet-general-use.onnx', 1024, HALF, 'minmax', 'Apache-2.0', True),
     'birefnet-lite': Spec('BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx', 1024, IMAGENET, 'sigmoid_minmax', 'MIT', True),
+    # 同一权重用 tools/export_birefnet.py 自己导出（原生 DeformConv），数字是输入尺寸，越小越省内存
+    **{f'birefnet-lite-{s}': Spec(f'birefnet-lite-{s}.onnx', s, IMAGENET, 'sigmoid_minmax', 'MIT', True)
+       for s in (1024, 768, 512, 384)},
     'birefnet': Spec('BiRefNet-general-epoch_244.onnx', 1024, IMAGENET, 'sigmoid_minmax', 'MIT', True),
     'ben3': Spec('ben3.onnx', 1024, IMAGENET, 'clip', 'MIT', True),
     # 仅作效果参照，许可证不允许商用

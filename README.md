@@ -31,7 +31,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | u2netp | Apache-2.0 | 是 |
 | isnet（DIS） | Apache-2.0 | 是 |
 | birefnet / birefnet-lite | MIT | 是 |
+| birefnet-lite-1024/768/512/384 | MIT | 是 |
 | ben3 | MIT | 是 |
 | rmbg2 | CC BY-NC 4.0 | **否**，仅作效果参照 |
 
-ONNX 权重来自 rembg 的 release。前后处理照搬 [rembg](https://github.com/danielgatis/rembg)（MIT）作为基线。
+ONNX 权重来自 rembg 的 release；`birefnet-lite-<尺寸>` 由 `tools/export_birefnet.py` 从官方权重自行导出（原生 DeformConv，内存约为 rembg 版的一半，输入越小越省）。前后处理照搬 [rembg](https://github.com/danielgatis/rembg)（MIT）作为基线。
