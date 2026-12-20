@@ -36,7 +36,8 @@ MODELS = {
     **{f'birefnet-lite-matting-{s}': Spec(f'birefnet-lite-matting-{s}.onnx', s, IMAGENET, 'sigmoid_minmax', 'MIT', True)
        for s in (1024, 768, 512)},
     # BiRefNet general，Swin-L 骨干、按 512 训练
-    'birefnet-res512-512': Spec('birefnet-res512-512.onnx', 512, IMAGENET, 'sigmoid_minmax', 'MIT', True),
+    **{f'birefnet-res512-{s}': Spec(f'birefnet-res512-{s}.onnx', s, IMAGENET, 'sigmoid_minmax', 'MIT', True)
+       for s in (512, 448, 384)},
     'birefnet': Spec('BiRefNet-general-epoch_244.onnx', 1024, IMAGENET, 'sigmoid_minmax', 'MIT', True),
     'ben3': Spec('ben3.onnx', 1024, IMAGENET, 'clip', 'MIT', True),
     # 仅作效果参照，许可证不允许商用
