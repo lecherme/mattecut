@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image
 
 from mattecut import Segmenter
+from mattecut.crop import crop_twice
 from bench import datasets
 from bench.metrics import score
 
@@ -29,7 +30,10 @@ def main():
     ap.add_argument('--save-alpha', action='store_true', help='保存预测 alpha，供后续肉眼对比')
     ap.add_argument('--every', type=int, default=1, help='每 K 张取 1 张，均匀抽样')
     ap.add_argument('--tag', default='', help='结果文件名后缀，避免覆盖其他配置的结果')
+    ap.add_argument('--crop', action='store_true', help='主体裁剪二次推理（mattecut/crop.py），默认 tag 为 crop')
     a = ap.parse_args()
+    if a.crop and not a.tag:
+        a.tag = 'crop'
 
     out = ROOT / 'results' / a.dataset
     out.mkdir(parents=True, exist_ok=True)
@@ -46,14 +50,20 @@ def main():
     with open(out / f'{stem}.jsonl', 'w') as f:
         for name, img, gt in datasets.load(a.dataset, a.limit, a.every):
             t1 = time.perf_counter()
-            x = seg.preprocess(img)
-            t2 = time.perf_counter()
-            raw = seg.infer(x)
-            t3 = time.perf_counter()
-            pred = seg.postprocess(raw, img.size)
+            if a.crop:  # 两次推理加前后处理，infer_ms 记整段耗时
+                pred, crop = crop_twice(seg, img)
+                t2, t3 = t1, time.perf_counter()
+            else:
+                x = seg.preprocess(img)
+                t2 = time.perf_counter()
+                raw = seg.infer(x)
+                t3 = time.perf_counter()
+                pred = seg.postprocess(raw, img.size)
             t4 = time.perf_counter()
             r = {'image': name, 'w': img.width, 'h': img.height, **score(pred, gt),
                  'infer_ms': (t3 - t2) * 1000, 'total_ms': (t4 - t1) * 1000}
+            if a.crop:
+                r['crop'] = crop
             rows.append(r)
             f.write(json.dumps(r) + '\n')
             if a.save_alpha:
@@ -68,6 +78,7 @@ def main():
         'peak_rss_mb': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
         **{k: float(np.mean([r[k] for r in rows])) for k in keys},
         'infer_ms_median': float(np.median([r['infer_ms'] for r in rows])),
+        **({'n_cropped': sum(r['crop'] > 0 for r in rows)} if a.crop else {}),
     }
     (out / f'{stem}.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2))
     print(json.dumps(summary, ensure_ascii=False))
