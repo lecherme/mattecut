@@ -27,8 +27,10 @@
 - rembg 的 `decontaminate_cutout`（pymatting 估前景色）可去毛发外沿的背景色残留，未测。
 
 ## 资源位置
-- 模型：~/.cache/cutout-bench/models（rembg release 的 ONNX；`MATTECUT_MODELS` 可改）
-- 数据：~/.cache/cutout-bench/data（AIM-500.parquet、DIS_TE1.parquet；`MATTECUT_DATA` 可改）
+- 实体在移动硬盘 /data/sdc/mattecut/（eval/ 评测集、train/ 训练集、models/、weights/、exported/），~/.cache/cutout-bench/ 下同名目录是软链接（data → eval）；硬盘没挂载时跑分会报错。export-venv 和 BiRefNet 源码留在 M.2。
+- train/ 只放许可证允许商用的数据（目前只有 AIM-500 是 MIT）；DIS5K、ThinObject-5K、COIFT、DAVIS-S 是非商用，只能放 eval/ 跑分。
+- 模型：~/.cache/cutout-bench/models（rembg release 的 ONNX + 自导出的 birefnet-lite-*；`MATTECUT_MODELS` 可改）
+- 数据：~/.cache/cutout-bench/data（AIM-500、DIS_TE1、ThinObject-5K-test、COIFT-test、DAVIS-S-test 的 parquet；`MATTECUT_DATA` 可改）
 - 结果：results/（不进 git）
 - 国内下载 GitHub/HF 很慢（约 300KB/s～1MB/s），走 http_proxy；用 `curl -C -` 断点续传。
 
