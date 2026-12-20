@@ -32,6 +32,11 @@ MODELS = {
     # 同一权重用 tools/export_birefnet.py 自己导出（原生 DeformConv），数字是输入尺寸，越小越省内存
     **{f'birefnet-lite-{s}': Spec(f'birefnet-lite-{s}.onnx', s, IMAGENET, 'sigmoid_minmax', 'MIT', True)
        for s in (1024, 768, 512, 384)},
+    # BiRefNet_lite-matting（按软 alpha 训练，训练集含 AIM-500，AIM 分数不可信）
+    **{f'birefnet-lite-matting-{s}': Spec(f'birefnet-lite-matting-{s}.onnx', s, IMAGENET, 'sigmoid_minmax', 'MIT', True)
+       for s in (1024, 768, 512)},
+    # BiRefNet general，Swin-L 骨干、按 512 训练
+    'birefnet-res512-512': Spec('birefnet-res512-512.onnx', 512, IMAGENET, 'sigmoid_minmax', 'MIT', True),
     'birefnet': Spec('BiRefNet-general-epoch_244.onnx', 1024, IMAGENET, 'sigmoid_minmax', 'MIT', True),
     'ben3': Spec('ben3.onnx', 1024, IMAGENET, 'clip', 'MIT', True),
     # 仅作效果参照，许可证不允许商用
